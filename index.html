@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f766e" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Phân công & Lịch trực" />
+  <title>Phân công công việc & Lịch trực đêm</title>
+  <style>
+    :root {
+      --primary: #0f766e;
+      --primary-dark: #115e59;
+      --primary-light: #f0fdfa;
+      --accent: #0284c7;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #cbd5e1;
+      --success: #15803d;
+      --success-bg: #dcfce7;
+      --warn: #b45309;
+      --warn-bg: #fef3c7;
+      --danger: #b91c1c;
+      --danger-bg: #fee2e2;
+      --radius: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding-bottom: 36px;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+      color: #fff;
+      padding: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .subtitle {
+      font-size: 12px;
+      opacity: 0.9;
+      margin-top: 2px;
+    }
+
+    .role-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.16);
+      color: #fff;
+    }
+
+    .badge.ok {
+      background: var(--success-bg);
+      color: var(--success);
+    }
+
+    .badge.warn {
+      background: var(--warn-bg);
+      color: var(--warn);
+    }
+
+    .badge.err {
+      background: var(--danger-bg);
+      color: var(--danger);
+    }
+
+    .container {
+      max-width: 980px;
+      margin: 14px auto 0;
+      padding: 0 12px;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .tab-btn {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      padding: 10px 8px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+    }
+
+    .card-title {
+      margin: 0 0 10px;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--primary-dark);
+    }
+
+    .row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .field {
+      flex: 1 1 180px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-bottom: 10px;
+    }
+
+    label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 9px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 14px;
+      background: #fff;
+      color: var(--text);
+    }
+
+    textarea {
+      min-height: 76px;
+      resize: vertical;
+    }
+
+    button {
+      border: none;
+      border-radius: 8px;
+      padding: 9px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+    }
+
+    .btn-secondary {
+      background: #e2e8f0;
+      color: var(--text);
+    }
+
+    .btn-danger {
+      background: var(--danger-bg);
+      color: var(--danger);
+    }
+
+    .task-item {
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 10px;
+      margin-bottom: 8px;
+      background: #f8fafc;
+    }
+
+    .task-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .status-msg {
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 13px;
+      display: none;
+    }
+
+    .status-msg.show {
+      display: block;
+    }
+
+    .status-msg.ok {
+      background: var(--success-bg);
+      color: var(--success);
+    }
+
+    .status-msg.err {
+      background: var(--danger-bg);
+      color: var(--danger);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    th, td {
+      border: 1px solid var(--border);
+      padding: 8px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background: var(--primary-light);
+      color: var(--primary-dark);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-top">
+      <div>
+        <h1 id="appHeading">Phân công công việc & Lịch trực đêm</h1>
+        <div class="subtitle" id="appSubheading">Quản lý ca trực, đầu mục công việc & đồng bộ Google Sheets</div>
+      </div>
+      <span id="syncBadge" class="badge warn">Chưa kết nối Sheets</span>
+    </div>
+    <div class="role-bar">
+      <span id="roleBadge" class="badge">Vai trò: Member (Chỉ xem)</span>
+      <button type="button" class="btn-secondary" id="openPinBtn">Nhập mã PIN phân quyền</button>
+      <button type="button" class="btn-secondary" id="logoutRoleBtn">Về Member</button>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="tabs">
+      <button type="button" class="tab-btn active" data-tab="tab-work">1. Phân công & Trực đêm</button>
+      <button type="button" class="tab-btn" data-tab="tab-setup">2. Danh mục & Cấu hình</button>
+      <button type="button" class="tab-btn" data-tab="tab-sheets">3. Kết nối Sheets & Hướng dẫn</button>
+    </div>
+
+    <!-- TAB 1 -->
+    <section id="tab-work">
+      <div class="card">
+        <h2 class="card-title">Chọn ngày làm việc</h2>
+        <div class="row">
+          <div class="field" style="margin-bottom: 0;">
+            <label for="workDate">Ngày áp dụng</label>
+            <input type="date" id="workDate" />
+          </div>
+          <div class="row" style="padding-top: 14px;">
+            <button type="button" class="btn-secondary" id="loadDateBtn">Tải dữ liệu ngày</button>
+            <button type="button" class="btn-primary" id="saveAllBtn">Lưu & Đồng bộ Sheets</button>
+          </div>
+        </div>
+        <div id="workStatus" class="status-msg"></div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">Phân công công việc hàng ngày</h2>
+        <div id="dailyTasksContainer"></div>
+        <div class="field">
+          <label for="dailyNote">Ghi chú chung trong ngày</label>
+          <textarea id="dailyNote" placeholder="Nhập ghi chú bàn giao, lưu ý công việc..."></textarea>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">Lịch trực đêm</h2>
+        <div id="nightShiftsContainer"></div>
+        <div class="field">
+          <label for="nightNote">Ghi chú trực đêm</label>
+          <textarea id="nightNote" placeholder="Nhập ghi chú ca trực đêm, tình hình an ninh..."></textarea>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2 -->
+    <section id="tab-setup" class="hidden">
+      <div class="card">
+        <h2 class="card-title">Thông tin đơn vị & Danh sách nhân sự</h2>
+        <div class="field">
+          <label for="unitNameInput">Tên đơn vị / khu vực</label>
+          <input type="text" id="unitNameInput" placeholder="Ví dụ: Tổ công tác / Đơn vị trực" />
+        </div>
+        <div class="field">
+          <label for="staffListInput">Danh sách nhân sự (mỗi dòng 1 người)</label>
+          <textarea id="staffListInput" placeholder="Nguyễn Văn A&#10;Trần Thị B&#10;Lê Văn C"></textarea>
+        </div>
+        <button type="button" class="btn-primary" id="saveConfigBtn">Lưu cấu hình danh mục</button>
+        <div id="setupStatus" class="status-msg"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3 -->
+    <section id="tab-sheets" class="hidden">
+      <div class="card">
+        <h2 class="card-title">Kết nối Google Apps Script Web App (.../exec)</h2>
+        <div class="field">
+          <label for="gasUrlInput">Đường dẫn Web App Google Apps Script</label>
+          <input type="url" id="gasUrlInput" placeholder="https://script.google.com/macros/s/.../exec" />
+        </div>
+        <div class="row">
+          <button type="button" class="btn-primary" id="saveTestGasBtn">Lưu & Kiểm tra kết nối</button>
+          <button type="button" class="btn-secondary" id="clearGasBtn">Xóa URL</button>
+        </div>
+        <div id="gasStatus" class="status-msg"></div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">Quyền truy cập & Đồng bộ</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Vai trò</th>
+              <th>Mã PIN</th>
+              <th>Quyền hạn</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Member</td>
+              <td>Không cần</td>
+              <td>Chỉ xem dữ liệu</td>
+            </tr>
+            <tr>
+              <td>BĐH</td>
+              <td><code>1234</code></td>
+              <td>Nhập & chỉnh sửa phân công, lịch trực</td>
+            </tr>
+            <tr>
+              <td>BGĐ</td>
+              <td><code>9999</code></td>
+              <td>Toàn quyền chỉnh sửa & cấu hình</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "pc_lich_truc_v2_state";
+    const PINS = { "1234": "BĐH", "9999": "BGĐ" };
+
+    const DEFAULT_TASKS = [
+      "Trực ban / Điều hành chung",
+      "Vệ sinh khu vực & cảnh quan",
+      "Quản lý vật tư / trang thiết bị",
+      "Hậu cần / đời sống / tiếp nhận"
+    ];
+
+    const DEFAULT_SHIFTS = [
+      "Ca 1 (18:00 - 22:00)",
+      "Ca 2 (22:00 - 02:00)",
+      "Ca 3 (02:00 - 06:00)"
+    ];
+
+    let state = {
+      role: "Member",
+      unitName: "Đơn vị phân công & lịch trực",
+      staff: ["Cán bộ 1", "Cán bộ 2", "Cán bộ 3", "Cán bộ 4"],
+      tasks: DEFAULT_TASKS.slice(),
+      shifts: DEFAULT_SHIFTS.slice(),
+      gasUrl: "",
+      records: {}
+    };
+
+    function todayISO() {
+      const d = new Date();
+      const off = d.getTimezoneOffset() * 60000;
+      return new Date(d.getTime() - off).toISOString().slice(0, 10);
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state = Object.assign({}, state, parsed);
+        }
+      } catch (e) {
+        console.error(e);
+      }
+      if (!state.role) state.role = "Member";
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function canEdit() {
+      return state.role === "BĐH" || state.role === "BGĐ";
+    }
+
+    function showStatus(el, msg, isOk) {
+      el.textContent = msg;
+      el.className = "status-msg show " + (isOk ? "ok" : "err");
+    }
+
+    function ensureRecord(dateStr) {
+      if (!state.records[dateStr]) {
+        state.records[dateStr] = {
+          dailyAssignments: {},
+          dailyNote: "",
+          nightAssignments: {},
+          nightNote: ""
+        };
+      }
+      return state.records[dateStr];
+    }
+
+    function renderRoleUI() {
+      const badge = document.getElementById("roleBadge");
+      badge.textContent = "Vai trò: " + state.role + (canEdit() ? " (Được sửa)" : " (Chỉ xem)");
+      document.getElementById("appHeading").textContent = state.unitName || "Phân công công việc & Lịch trực đêm";
+
+      const disabled = !canEdit();
+      document.querySelectorAll("#dailyTasksContainer select, #dailyTasksContainer input, #nightShiftsContainer select, #nightShiftsContainer input, #dailyNote, #nightNote, #saveAllBtn, #unitNameInput, #staffListInput, #saveConfigBtn")
+        .forEach(el => { el.disabled = disabled; });
+    }
+
+    function renderWorkTab() {
+      const dateStr = document.getElementById("workDate").value || todayISO();
+      const rec = ensureRecord(dateStr);
+      const staffOptions = ['<option value="">-- Chọn nhân sự --</option>']
+        .concat(state.staff.map(s => `<option value="${s.replace(/"/g, "&quot;")}">${s}</option>`))
+        .join("");
+
+      const tasksHtml = state.tasks.map((taskName, idx) => {
+        return `
+          <div class="task-item">
+            <div class="task-header">
+              <span>${idx + 1}. ${taskName}</span>
+            </div>
+            <select data-daily-task="${taskName.replace(/"/g, "&quot;")}">
+              ${staffOptions}
+            </select>
+          </div>
+        `;
+      }).join("");
+
+      const dailyWrap = document.getElementById("dailyTasksContainer");
+      dailyWrap.innerHTML = tasksHtml;
+      dailyWrap.querySelectorAll("select").forEach(sel => {
+        const k = sel.getAttribute("data-daily-task");
+        sel.value = rec.dailyAssignments[k] || "";
+        sel.addEventListener("change", () => {
+          rec.dailyAssignments[k] = sel.value;
+          saveState();
+        });
+      });
+
+      const shiftsHtml = state.shifts.map((shiftName, idx) => {
+        return `
+          <div class="task-item">
+            <div class="task-header">
+              <span>${idx + 1}. ${shiftName}</span>
+            </div>
+            <select data-night-shift="${shiftName.replace(/"/g, "&quot;")}">
+              ${staffOptions}
+            </select>
+          </div>
+        `;
+      }).join("");
+
+      const nightWrap = document.getElementById("nightShiftsContainer");
+      nightWrap.innerHTML = shiftsHtml;
+      nightWrap.querySelectorAll("select").forEach(sel => {
+        const k = sel.getAttribute("data-night-shift");
+        sel.value = rec.nightAssignments[k] || "";
+        sel.addEventListener("change", () => {
+          rec.nightAssignments[k] = sel.value;
+          saveState();
+        });
+      });
+
+      document.getElementById("dailyNote").value = rec.dailyNote || "";
+      document.getElementById("nightNote").value = rec.nightNote || "";
+      renderRoleUI();
+    }
+
+    function renderSetupAndSheets() {
+      document.getElementById("unitNameInput").value = state.unitName || "";
+      document.getElementById("staffListInput").value = (state.staff || []).join("\n");
+      document.getElementById("gasUrlInput").value = state.gasUrl || "";
+
+      const syncBadge = document.getElementById("syncBadge");
+      if (state.gasUrl) {
+        syncBadge.textContent = "Đã cấu hình Sheets";
+        syncBadge.className = "badge ok";
+      } else {
+        syncBadge.textContent = "Chưa kết nối Sheets";
+        syncBadge.className = "badge warn";
+      }
+    }
+
+    async function syncToGas(actionType) {
+      const statusEl = document.getElementById("workStatus");
+      if (!state.gasUrl) {
+        showStatus(statusEl, "Đã lưu tạm trên máy. Chưa cấu hình URL Google Apps Script (.../exec).", true);
+        return;
+      }
+
+      const dateStr = document.getElementById("workDate").value || todayISO();
+      const rec = ensureRecord(dateStr);
+      rec.dailyNote = document.getElementById("dailyNote").value;
+      rec.nightNote = document.getElementById("nightNote").value;
+      saveState();
+
+      const payload = {
+        action: actionType || "save_day",
+        date: dateStr,
+        unitName: state.unitName,
+        role: state.role,
+        dailyAssignments: rec.dailyAssignments,
+        dailyNote: rec.dailyNote,
+        nightAssignments: rec.nightAssignments,
+        nightNote: rec.nightNote,
+        updatedAt: new Date().toISOString()
+      };
+
+      try {
+        await fetch(state.gasUrl, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+        showStatus(statusEl, "Đã lưu cục bộ và gửi yêu cầu đồng bộ tới Google Sheets cho ngày " + dateStr + ".", true);
+      } catch (err) {
+        showStatus(statusEl, "Lưu cục bộ thành công nhưng gửi tới Sheets gặp lỗi: " + err.message, false);
+      }
+    }
+
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        const targetId = btn.getAttribute("data-tab");
+        ["tab-work", "tab-setup", "tab-sheets"].forEach(id => {
+          document.getElementById(id).classList.toggle("hidden", id !== targetId);
+        });
+        renderSetupAndSheets();
+        renderRoleUI();
+      });
+    });
+
+    document.getElementById("openPinBtn").addEventListener("click", () => {
+      const pin = prompt("Nhập mã PIN (BĐH: 1234 | BGĐ: 9999):");
+      if (!pin) return;
+      const found = PINS[pin.trim()];
+      if (found) {
+        state.role = found;
+        saveState();
+        renderRoleUI();
+        alert("Đã chuyển sang vai trò: " + found);
+      } else {
+        alert("Mã PIN không đúng.");
+      }
+    });
+
+    document.getElementById("logoutRoleBtn").addEventListener("click", () => {
+      state.role = "Member";
+      saveState();
+      renderRoleUI();
+    });
+
+    document.getElementById("workDate").addEventListener("change", renderWorkTab);
+    document.getElementById("loadDateBtn").addEventListener("click", renderWorkTab);
+
+    document.getElementById("dailyNote").addEventListener("input", e => {
+      const dateStr = document.getElementById("workDate").value || todayISO();
+      ensureRecord(dateStr).dailyNote = e.target.value;
+      saveState();
+    });
+
+    document.getElementById("nightNote").addEventListener("input", e => {
+      const dateStr = document.getElementById("workDate").value || todayISO();
+      ensureRecord(dateStr).nightNote = e.target.value;
+      saveState();
+    });
+
+    document.getElementById("saveAllBtn").addEventListener("click", () => syncToGas("save_day"));
+
+    document.getElementById("saveConfigBtn").addEventListener("click", () => {
+      const statusEl = document.getElementById("setupStatus");
+      if (!canEdit()) {
+        showStatus(statusEl, "Bạn đang ở chế độ Member (Chỉ xem), cần nhập PIN để lưu cấu hình.", false);
+        return;
+      }
+      state.unitName = document.getElementById("unitNameInput").value.trim() || "Đơn vị phân công & lịch trực";
+      const lines = document.getElementById("staffListInput").value
+        .split(/\r?\n/)
+        .map(s => s.trim())
+        .filter(Boolean);
+      if (lines.length) state.staff = lines;
+      saveState();
+      renderWorkTab();
+      renderSetupAndSheets();
+      showStatus(statusEl, "Đã lưu cấu hình đơn vị và danh sách nhân sự.", true);
+    });
+
+    document.getElementById("saveTestGasBtn").addEventListener("click", async () => {
+      const statusEl = document.getElementById("gasStatus");
+      const url = document.getElementById("gasUrlInput").value.trim();
+      if (!url || !url.startsWith("https://script.google.com/")) {
+        showStatus(statusEl, "Vui lòng nhập đúng đường dẫn Web App Google Apps Script (.../exec).", false);
+        return;
+      }
+      state.gasUrl = url;
+      saveState();
+      renderSetupAndSheets();
+
+      try {
+        await fetch(url, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "ping", checkedAt: new Date().toISOString() })
+        });
+        showStatus(statusEl, "Đã lưu URL và gửi tín hiệu kiểm tra kết nối tới Google Sheets.", true);
+      } catch (err) {
+        showStatus(statusEl, "Đã lưu URL nhưng kiểm tra kết nối gặp lỗi: " + err.message, false);
+      }
+    });
+
+    document.getElementById("clearGasBtn").addEventListener("click", () => {
+      state.gasUrl = "";
+      document.getElementById("gasUrlInput").value = "";
+      saveState();
+      renderSetupAndSheets();
+      showStatus(document.getElementById("gasStatus"), "Đã xóa URL kết nối Google Sheets.", true);
+    });
+
+    loadState();
+    document.getElementById("workDate").value = todayISO();
+    renderSetupAndSheets();
+    renderWorkTab();
+  </script>
+</body>
+</html>
